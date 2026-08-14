@@ -16,8 +16,6 @@ permalink: /:year/:month/:day/:title/
 header_pages:
   - index.md
   - disciplinas/calculo.md
-  - disciplinas/sistemas.md
-  - disciplinas/banco.md
 
 # Plugins
 plugins:
