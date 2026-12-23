@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Diário de Bordo - UDF Computação
+image: /previa-social.png
 ---
 
 # 📚 Diário de Bordo - Ciência da Computação
