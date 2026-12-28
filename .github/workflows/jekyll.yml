@@ -40,7 +40,8 @@ jobs:
           raiz, base = pathlib.Path("_site").resolve(), "/udf-computacao-noturno-diario"
           erros, total = [], 0
           for pagina in raiz.rglob("*.html"):
-              for url in re.findall(r'(?:href|src)="([^"]*)"', pagina.read_text(encoding="utf-8")):
+              html = re.sub(r"<!--.*?-->", "", pagina.read_text(encoding="utf-8"), flags=re.S)
+              for url in re.findall(r'(?:href|src)="([^"]*)"', html):
                   if re.match(r"[a-z]+:|//|#", url):
                       continue
                   total += 1
