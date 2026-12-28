@@ -4,12 +4,13 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -18,20 +19,51 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v4
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
+      - name: Check internal links
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys, urllib.parse
+          raiz, base = pathlib.Path("_site").resolve(), "/udf-computacao-noturno-diario"
+          erros, total = [], 0
+          for pagina in raiz.rglob("*.html"):
+              for url in re.findall(r'(?:href|src)="([^"]*)"', pagina.read_text(encoding="utf-8")):
+                  if re.match(r"[a-z]+:|//|#", url):
+                      continue
+                  total += 1
+                  caminho = urllib.parse.unquote(re.split(r"[?#]", url)[0])
+                  if caminho.startswith("/"):
+                      alvo = raiz / caminho.removeprefix(base).lstrip("/")
+                  else:
+                      alvo = pagina.parent / caminho
+                  if not (alvo.is_file() or (alvo / "index.html").is_file() or pathlib.Path(f"{alvo}.html").is_file()):
+                      erros.append(f"{pagina.relative_to(raiz)}: sem destino: {url}")
+          if erros or not total:
+              sys.exit("\n".join(erros) or "nenhum link interno encontrado")
+          print(f"{total} links internos conferidos")
+          PY
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
 
   deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
