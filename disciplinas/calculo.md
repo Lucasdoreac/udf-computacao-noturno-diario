@@ -40,9 +40,11 @@ def f(x):
 3. [x] Resolver limites laterais
 
 ### 📖 Material de Apoio
-- [Slides da Aula](link)
-- [Lista de Exercícios](link)
-- [Videoaula Complementar](link)
+Ainda não publicado aqui:
+
+- Slides da Aula
+- Lista de Exercícios
+- Videoaula Complementar
 
 ### 📝 Próxima Aula
 - Derivadas
